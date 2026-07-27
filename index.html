@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dose Scale Builder</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#5a5a5a; --line:#d7d7d7; --bg:#f6f7f9;
+    --accent:#0b57d0; --red:#b3261e; --amber:#8a5a00; --amber-bg:#fff3d6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  .layout{display:grid;grid-template-columns:400px 1fr;min-height:100vh}
+  /* ---------- form ---------- */
+  .form{background:#fff;border-right:1px solid var(--line);padding:20px;overflow-y:auto}
+  .form h1{font-size:18px;margin:0 0 4px}
+  .form .sub{font-size:12px;color:var(--muted);margin:0 0 16px}
+  fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 14px;padding:10px 12px 12px}
+  legend{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:0 4px}
+  label{display:block;font-size:12.5px;font-weight:600;margin:8px 0 3px}
+  input[type=text],input[type=number],input[type=date],select{
+    width:100%;padding:7px 8px;font-size:14px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+  .row{display:flex;gap:8px}.row>div{flex:1}
+  .check{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin-top:8px}
+  .check input{width:16px;height:16px}
+  .hint{font-size:11.5px;color:var(--muted);font-weight:400;margin-top:2px}
+  .modes{display:flex;gap:6px;margin-top:6px}
+  .modes button{flex:1;padding:8px;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
+  .modes button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .printbtn{width:100%;padding:12px;font-size:15px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:8px;cursor:pointer;margin-top:4px}
+  .printbtn:hover{filter:brightness(1.08)}
+  /* ---------- sheet preview ---------- */
+  .previewwrap{padding:20px;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto}
+  .sheet{background:#fff;width:8.5in;min-height:11in;padding:.3in .35in;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+  .topline{display:block;border-bottom:1px solid var(--ink);padding-bottom:3px;margin-bottom:5px}
+  .sheet .meta{font-size:11px;line-height:1.2;color:var(--ink);margin:0;font-weight:500}
+  .mealline{font-size:14px;font-weight:700;margin:5px 0 3px}
+  .banner{background:var(--amber-bg);color:var(--amber);font-weight:700;font-size:13px;padding:7px 9px;border-radius:6px;margin:6px 0}
+  .orders{font-size:16px;font-weight:600;line-height:1.5;margin:6px 0}
+  .lowrule{color:var(--red);font-weight:700;font-size:13px;margin:8px 0;line-height:1.4}
+  table.dose{width:100%;border-collapse:collapse;font-size:15px;margin:4px 0}
+  table.dose th,table.dose td{border:1.2px solid #7a7a7a;padding:4px 4px;text-align:center}
+  table.dose th{background:#ececec;font-size:12px;font-weight:600}
+  table.dose td{font-weight:650}
+  table.dose td:first-child{white-space:nowrap}
+  table.dose th.scalecol{width:14%;font-size:11px}
+  table.dose td.scalecol{font-size:13px}
+  table.dose .cGrey{background:#58595b;color:#fff}
+  table.dose .cWhite{background:#fff;color:var(--ink)}
+  table.dose th.cGrey{background:#3f4041;color:#fff}
+  table.dose tr.highrow td{color:var(--red);background:#fff;font-size:13px}
+  .sheet,.sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .icrline{font-size:15px;font-weight:700;margin:8px 0;padding:7px 9px;border:2px solid var(--ink);border-radius:6px;display:inline-block}
+  .footrules{font-size:12px;line-height:1.5;margin-top:8px}
+  .phoneline{font-size:13px;margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+  .u500{color:var(--red);font-weight:700}
+  @media print{
+    body{background:#fff;font-size:14px;margin:0}
+    .form{display:none}
+    .layout{display:block;margin:0}
+    .previewwrap{padding:0;margin:0}
+    .sheet{box-shadow:none;width:auto;min-height:0;padding:.2in .3in;margin:0}
+    @page{margin:.2in}
+    .topline{margin-bottom:3px;padding-bottom:2px}
+    .sheet .meta{font-size:10px;line-height:1.1;margin:0}
+    .mealline{font-size:12.5px;margin:3px 0 1px}
+    .banner{font-size:11px;padding:5px 7px;margin:5px 0}
+    .orders{font-size:14.5px;line-height:1.35;margin:5px 0}
+    .lowrule{font-size:11px;margin:6px 0;line-height:1.4}
+    table.dose{font-size:14px;margin:4px 0}
+    table.dose th,table.dose td{padding:3px 3px;border-width:1px}
+    table.dose th{font-size:11px}
+    table.dose td.scalecol{font-size:12px}
+    .icrline{font-size:13px;margin:6px 0;padding:5px 7px}
+    .footrules{font-size:11px;line-height:1.4;margin-top:6px}
+    .phoneline{font-size:12px;margin-top:8px;padding-top:4px}
+    div[style*="border:2px solid"]{font-size:11px !important;margin:8px 0 !important;padding:6px 8px !important}
+    div[style*="border:2px solid"] > div:first-child{font-size:11.5px;margin-bottom:2px}
+    div[style*="border:2px solid"] > div:last-child{font-size:10.5px;line-height:1.45}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ======================= DOCTOR FORM ======================= -->
+<div class="form">
+  <h1>Dose Scale Builder</h1>
+  <p class="sub">Fill in the boxes — the sheet on the right updates live. Then click Print / Save PDF.</p>
+
+  <fieldset>
+    <legend>Long-acting (basal) insulin</legend>
+    <label>Insulin name</label>
+    <input type="text" id="basalName" value="Glargine">
+    <div class="row">
+      <div><label>Morning (AM) units</label><input type="number" id="basalAM" value="0" min="0"></div>
+      <div><label>Bedtime (PM) units</label><input type="number" id="basalPM" value="30" min="0"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Mealtime insulin</legend>
+    <label>Insulin name</label>
+    <input type="text" id="mealName" value="Lispro/Aspart" placeholder="e.g., Lispro U100, Aspart, Novolog U500">
+
+    <label style="margin-top:10px">How are meal doses given?</label>
+    <div class="modes">
+      <button type="button" id="modeFixed" class="active">Fixed doses</button>
+      <button type="button" id="modeICR">Carb counting (ICR)</button>
+    </div>
+
+    <div id="fixedFields">
+      <div class="row">
+        <div><label>Breakfast</label><input type="number" id="doseB" value="10" min="0"></div>
+        <div><label>Lunch</label><input type="number" id="doseL" value="" min="0"></div>
+      </div>
+      <div class="row">
+        <div><label>Dinner</label><input type="number" id="doseD" value="" min="0"></div>
+        <div><label>Snack</label><input type="number" id="doseS" value="" min="0"></div>
+      </div>
+      <p class="hint">Blank = left off the sheet. Fill only Breakfast to use one “Meals” column for all meals.</p>
+    </div>
+
+    <div id="icrFields" style="display:none">
+      <label>Carb ratio per meal — 1 unit per how many grams?</label>
+      <div class="row">
+        <div><label>Breakfast</label><input type="number" id="icrB" value="10" min="1"></div>
+        <div><label>Lunch</label><input type="number" id="icrL" value="" min="1"></div>
+      </div>
+      <div class="row">
+        <div><label>Dinner</label><input type="number" id="icrD" value="" min="1"></div>
+        <div><label>Snack</label><input type="number" id="icrS" value="" min="1"></div>
+      </div>
+      <p class="hint">Blank = left off the sheet. Fill only Breakfast to use one ratio for all meals. The correction scale column prints below.</p>
+      <label>Correction factor — 1 unit lowers glucose by how much?</label>
+      <input type="number" id="icrCF" value="" min="1" placeholder="blank = same as carb ratio">
+      <p class="hint">Prints the math guide: (current glucose − target) ÷ this number. Target = the “first range to” value below (e.g. 120 or 140).</p>
+      <label>Ratio adjustment step (grams)</label>
+      <input type="number" id="icrStep" value="1" min="1">
+      <p class="hint">Titration advice adjusts the carb ratio by this much: high after meals → 1 per 10 g becomes 1 per 9 g (divide by 9 instead of 10).</p>
+    </div>
+
+    <div id="u500Fields" style="display:none;border-top:1px dashed var(--line);margin-top:10px;padding-top:6px">
+      <label>U-500 time-based doses (not meal-based) — blank = left off</label>
+      <div class="row">
+        <div><label>Morning</label><input type="number" id="u500M" value="" min="0"></div>
+        <div><label>Afternoon</label><input type="number" id="u500A" value="" min="0"></div>
+      </div>
+      <div class="row">
+        <div><label>Evening</label><input type="number" id="u500E" value="" min="0"></div>
+        <div><label>Bedtime</label><input type="number" id="u500B" value="" min="0"></div>
+      </div>
+      <p class="hint">Fill these and leave meal doses empty — the sheet will use Morning / Afternoon / Evening / Bedtime columns. Remember to raise the Maximum single dose below for U-500 patients.</p>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Glucose ranges (correction scale)</legend>
+    <div class="row">
+      <div><label>First range from</label><input type="number" id="band0lo" value="71"></div>
+      <div><label>First range to</label><input type="number" id="band0hi" value="120"></div>
+    </div>
+    <div class="row">
+      <div><label>Range width after that</label><input type="number" id="bandW" value="30" min="5">
+        <p class="hint">30 → 121–150, 151–180… &nbsp; 20 → 121–140, 141–160…</p></div>
+      <div><label>Extra units per step</label><input type="number" id="inc" value="2" min="0" step="0.5">
+        <p class="hint">Added to every column each range up. Bedtime/fasting column starts at 0.</p></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Steroid mode</legend>
+    <div class="check"><input type="checkbox" id="steroid"><span>Patient is on steroids</span></div>
+    <div id="steroidPct" style="display:none">
+      <label>Increase meal doses by (%)</label>
+      <input type="number" id="pct" value="20" min="0" max="50">
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Titration protocol</legend>
+    <div class="check"><input type="checkbox" id="titrate" checked><span>Print dose-adjustment instructions</span></div>
+    <div id="titrateFields">
+      <div class="row">
+        <div><label>Fasting glucose goal (upper)</label><input type="number" id="fastGoal" value="120"></div>
+        <div><label>Post-meal threshold</label><input type="number" id="postGoal" value="160"></div>
+      </div>
+      <p class="hint">Doses go up/down by the same “extra units per step” set above.</p>
+    </div>
+  </fieldset>
+
+
+  <button class="printbtn" style="background:#555" id="copyBtn" onclick="copySettings()">📋 Copy settings (for chart note)</button>
+  <button class="printbtn" style="margin-top:8px" onclick="window.print()">🖨 Print / Save PDF</button>
+  <button class="printbtn" style="background:#0a7d33;margin-top:8px" onclick="saveToDisk()">💾 Save patient file (.html)</button>
+  <p class="hint">Saves this form with everything filled in. When the patient returns, open that file — it's this same app with their doses loaded.</p>
+
+  <fieldset>
+    <legend>Patient</legend>
+    <label>Paste patient info (from chart/EHR) — auto-fills the boxes below</label>
+    <textarea id="ptPaste" rows="3" placeholder="e.g.  Smith, Jane  MRN: 4832991  DOB 3/14/1958  67 y.o. female ..." style="width:100%;padding:7px 8px;font-size:13px;border:1px solid var(--line);border-radius:6px;resize:vertical"></textarea>
+    <div class="row">
+      <div><label>Patient name</label><input type="text" id="ptName" placeholder="Jane Doe"></div>
+      <div><label>MRN</label><input type="text" id="ptMRN"></div>
+    </div>
+    <div class="row">
+      <div><label>Age</label><input type="number" id="ptAge" min="0" max="120"></div>
+      <div><label>Sex</label><select id="ptSex"><option value=""></option><option>Female</option><option>Male</option><option>Other</option></select></div>
+      <div><label>Date of birth</label><input type="date" id="ptDob"></div>
+    </div>
+    <div>
+      <label>Clinic phone</label>
+      <input type="text" id="drPhone" value="812-333-5976">
+    </div>
+  </fieldset>
+</div>
+
+<!-- ======================= PRINTED SHEET ======================= -->
+<div class="previewwrap"><div class="sheet" id="sheet"></div></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let mode = "fixed";
+
+$("modeFixed").onclick = () => { mode="fixed"; $("modeFixed").classList.add("active"); $("modeICR").classList.remove("active"); $("fixedFields").style.display=""; $("icrFields").style.display="none"; render(); };
+$("modeICR").onclick   = () => { mode="icr";   $("modeICR").classList.add("active"); $("modeFixed").classList.remove("active"); $("fixedFields").style.display="none"; $("icrFields").style.display=""; render(); };
+$("steroid").onchange  = () => { $("steroidPct").style.display = $("steroid").checked ? "" : "none"; render(); };
+$("titrate").onchange  = () => { $("titrateFields").style.display = $("titrate").checked ? "" : "none"; render(); };
+document.querySelectorAll("input,select,textarea").forEach(el => el.addEventListener("input", render));
+
+/* ---- extract name / age / sex / MRN / DOB from pasted chart text ---- */
+function extractPatient(t) {
+  const set = (id, v) => { if (v) $(id).value = v; };
+  let m;
+  if (m = t.match(/\bMRN\s*[:#]?\s*([A-Za-z0-9-]{4,15})/i)) set("ptMRN", m[1]);
+  if (m = t.match(/\bDOB\s*[:.]?\s*(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/i)) {
+    let y = m[3].length === 2 ? (parseInt(m[3]) > 26 ? "19"+m[3] : "20"+m[3]) : m[3];
+    set("ptDob", `${y}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`);
+    $("ptAge").value ||= Math.floor((Date.now() - new Date($("ptDob").value)) / 31557600000);
+  }
+  if (m = t.match(/\b(\d{1,3})\s*(?:-?\s*(?:year|yr)s?[-\s]?old|y\/?\.?o\.?)\b/i)) set("ptAge", m[1]);
+  else if (m = t.match(/\bAge\s*[:.]?\s*(\d{1,3})/i)) set("ptAge", m[1]);
+  else if (m = t.match(/\b(\d{1,3})\s*([MF])\b/)) { set("ptAge", m[1]); $("ptSex").value = m[2] === "F" ? "Female" : "Male"; }
+  if (/\b(female|woman)\b/i.test(t)) $("ptSex").value = "Female";
+  else if (/\b(male|man)\b/i.test(t)) $("ptSex").value = "Male";
+  else if (m = t.match(/\bSex\s*[:.]?\s*([MF])/i)) $("ptSex").value = m[1].toUpperCase() === "F" ? "Female" : "Male";
+  if (m = t.match(/\bName\s*[:.]?\s*([A-Z][A-Za-z'-]+(?:,)?(?:\s+[A-Z][A-Za-z'-]+){1,2})/)) set("ptName", flipName(m[1]));
+  else if (m = t.match(/^\s*([A-Z][A-Za-z'-]+,\s*[A-Z][A-Za-z'-]+)/)) set("ptName", flipName(m[1]));
+  else if (m = t.match(/^\s*([A-Z][A-Za-z'-]+\s+[A-Z][A-Za-z'-]+)(?=\s|$)/)) set("ptName", m[1]);
+}
+function flipName(n) {
+  const p = n.split(",");
+  return p.length === 2 ? `${p[1].trim()} ${p[0].trim()}` : n;
+}
+$("ptPaste").addEventListener("input", () => { extractPatient($("ptPaste").value); render(); });
+
+const num = (id, fb=0) => { const v = parseFloat($(id).value); return isNaN(v) ? fb : v; };
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function bands() {
+  const lo0 = num("band0lo",71), hi0 = num("band0hi",120), w = Math.max(5, num("bandW",30));
+  const out = []; let lo = lo0, hi = hi0;
+  while (lo < 500 && out.length < 40) { out.push([lo, Math.min(hi,500)]); lo = hi+1; hi = hi+w; }
+  return out;
+}
+
+function fmtDose(u, max, withLabel) {
+  if (u > max) return "<span style='color:var(--red);font-size:11px'>call clinic</span>";
+  if (!withLabel) return String(u);
+  return u === 1 ? "1 unit" : u + " units";
+}
+
+function render() {
+  const steroid = $("steroid").checked, pct = steroid ? num("pct",20)/100 : 0;
+  const inc = num("inc",2), max = 50;
+  const bl = bands();
+  const filled = ids => ids.filter(([label, id]) => $(id).value !== "");
+  const cols = [];   // {label, base}
+  if (mode === "fixed") {
+    const meals = filled([["Breakfast","doseB"],["Lunch","doseL"],["Dinner","doseD"]]);
+    if (meals.length === 1) cols.push({label:"Meals", base:num(meals[0][1])});
+    else meals.forEach(([label, id]) => cols.push({label, base:num(id)}));
+    if ($("doseS").value !== "") cols.push({label:"Snack", base:num("doseS")});
+  }
+  cols.push({label:"Bedtime / Skipping / Fasting", base:0, noSteroid:mode!=="fixed", scale:true});
+
+  // per-meal carb ratios (ICR mode); one filled = same ratio for all meals
+  const icrs = filled([["Breakfast","icrB"],["Lunch","icrL"],["Dinner","icrD"],["Snack","icrS"]]);
+  let icrHtml = "";
+  if (mode === "icr" && icrs.length) {
+    const target = num("band0hi", 120);
+    const cf = $("icrCF").value !== "" ? num("icrCF") : num(icrs[0][1]);
+    const exG = 220, exCarbs = 60, exRatio = num(icrs[0][1]);
+    const exCarbDose = Math.floor(exCarbs / exRatio), exCorr = Math.floor((exG - target) / cf);
+    const ratios = icrs.length === 1
+      ? `<b>Carb dose:</b> take 1 unit for every ${exRatio} grams of carbohydrate you eat (with every meal).`
+      : `<b>Carb dose</b> — units per grams of carbohydrate you eat:<br>` +
+        icrs.map(([label, id]) => `&nbsp;&nbsp;${label}: 1 unit per ${num(id)} grams`).join("<br>");
+    icrHtml = `<div class="icrline" style="display:block">
+      ${ratios}<br>
+      <b>Correction (with meals):</b> (your glucose − ${target}) ÷ ${cf}, rounded down. Add this to your carb dose.
+      If your glucose is below ${target}, add nothing.<br>
+      <span style="font-weight:400;font-size:13px"><i>Example: glucose ${exG}, eating ${exCarbs} g of carbs →
+      carb dose ${exCarbs}÷${exRatio} = ${exCarbDose} units; correction (${exG}−${target})÷${cf} = ${exCorr} units;
+      total ${exCarbDose + exCorr} units.</i></span><br>
+      <b>Bedtime / skipping meals / fasting:</b> do not carb count — use the scale column below.
+    </div>`;
+  }
+
+  const adj = (base, i, noSteroid) => {
+    let u = base + i*inc;
+    if (steroid && !noSteroid) u = Math.round(u*(1+pct));
+    return u;
+  };
+
+  let rows = "";
+  bl.forEach((b,i) => {
+    rows += `<tr><td class="cWhite">${b[0]} – ${b[1]}</td>` +
+      cols.map((c,j) => `<td class="${j%2===0?"cGrey":"cWhite"}${c.scale?" scalecol":""}">${fmtDose(adj(c.base,i,c.noSteroid), max, i===0)}</td>`).join("") + "</tr>";
+  });
+  rows += `<tr class="highrow"><td>Over 500 / HIGH</td><td colspan="${cols.length}">Recheck with a fresh strip. If still over 500, take the insulin per the chart above for 500 mg/dL — if not coming down with insulin, or you have symptoms (vomiting, confusion, trouble breathing) → Call 911.</td></tr>`;
+
+  const today = new Date().toLocaleDateString();
+  const basalAM = num("basalAM"), basalPM = num("basalPM");
+  const hasBasal = $("basalName").value !== "" && (basalAM > 0 || basalPM > 0);
+  const basalTxt = [basalAM>0 ? `<b>${basalAM} units every morning</b>` : "", basalPM>0 ? `<b>${basalPM} units at bedtime</b>` : ""].filter(Boolean).join(" and ");
+
+  // header: only fields that were filled in
+  const seg1 = [];
+  if ($("ptName").value) seg1.push(`<b>Patient:</b> ${esc($("ptName").value)}`);
+  if ($("ptMRN").value) seg1.push(`<b>MRN:</b> ${esc($("ptMRN").value)}`);
+  if ($("ptAge").value || $("ptSex").value)
+    seg1.push(`<b>Age/Sex:</b> ${[$("ptAge").value, $("ptSex").value].filter(Boolean).join(" / ")}`);
+  if ($("ptDob").value) seg1.push(`<b>DOB:</b> ${new Date($("ptDob").value+"T00:00:00").toLocaleDateString()}`);
+  const metaHtml = seg1.join(" &nbsp; ");
+
+  document.title = $("ptName").value ? `Dose Scale — ${$("ptName").value}` : "Dose Scale Builder";
+  $("sheet").innerHTML = `
+    ${metaHtml ? `<div class="topline"><div class="meta">${metaHtml}</div></div>` : ""}
+    ${steroid ? `<div class="banner">⚠ STEROID REGIMEN — doses are ${Math.round(pct*100)}% higher than usual. Your doctor will lower them as the steroid is reduced.</div>` : ""}
+    ${hasBasal ? `<div class="orders">Long-acting insulin: <b>${esc($("basalName").value)}</b> — ${basalTxt}${steroid ? "<br><i>Long-acting dose may also be adjusted while on steroids — follow the numbers on this sheet only.</i>" : ""}</div>` : ""}
+    ${icrHtml}
+    <div class="lowrule">If your glucose is 70 or below: DO NOT take insulin. Eat 15 grams of fast-acting sugar (juice, glucose tablets). Recheck in 15 minutes.
+    If it stays low, is below 55, or you feel confused, cannot swallow, or pass out — this is severe: seek emergency care / call 911.</div>
+    ${$("mealName").value ? `<div class="mealline">Mealtime insulin: ${esc($("mealName").value)}</div>` : ""}
+    <table class="dose">
+      <tr><th class="cWhite">Glucose (mg/dL)</th>${cols.map((c,j)=>`<th class="${j%2===0?"cGrey":"cWhite"}${c.scale?" scalecol":""}">${c.label}</th>`).join("")}</tr>
+      ${rows}
+    </table>
+    <div class="footrules">
+      • Skipping a meal or fasting with high sugar? Use only the <b>Bedtime / Skipping / Fasting</b> column.
+    </div>
+    ${$("titrate").checked ? `
+    <div style="border:2px solid var(--ink);border-radius:6px;padding:8px 12px;margin-top:12px">
+      <div style="font-weight:700;font-size:13.5px;margin-bottom:4px">Dose Adjustment (Titration) Protocol</div>
+      <div style="font-size:12.5px;line-height:1.65">
+        ${hasBasal ? `<b>Long-acting (${esc($("basalName").value)}):</b> check your <u>fasting</u> (morning, before breakfast) glucose.
+        Above ${num("fastGoal",120)} for 3 days in a row → <b>increase</b> the bedtime long-acting dose by <b>${inc} unit${inc===1?"":"s"}</b>.
+        Below 70, or any overnight low → <b>decrease</b> it by <b>${inc} unit${inc===1?"":"s"}</b>.
+        <div style="border-top:1.5px solid #999;margin:7px 0"></div>` : ""}
+        ${mode==="icr" ? (() => {
+          const step = num("icrStep",1);
+          const r = icrs.length ? num(icrs[0][1]) : 10;
+          const stronger = Math.max(1, r - step), weaker = r + step;
+          return `<b>Mealtime (carb ratio):</b> check glucose <u>2 hours after eating</u>.
+          Above ${num("postGoal",160)} after the same meal for 3 days in a row → make that meal's ratio <b>stronger by ${step} gram${step===1?"":"s"}</b>:
+          1 unit per ${r} g becomes 1 unit per ${stronger} g — instead of dividing your carbs${$("icrCF").value===""?" (and correction)":""} by ${r}, divide by ${stronger}.
+          Below 70 within 2 hours of a meal → make it <b>weaker by ${step} gram${step===1?"":"s"}</b>: 1 unit per ${r} g becomes 1 unit per ${weaker} g.
+          <div style="border-top:1.5px solid #999;margin:7px 0"></div>`;
+        })() : `<b>Mealtime (${esc($("mealName").value)}):</b> check glucose <u>2 hours after eating</u>.
+        Above ${num("postGoal",160)} after the same meal for 3 days in a row → <b>increase</b> that meal's dose by <b>${inc} unit${inc===1?"":"s"}</b>.
+        Below 70 within 2 hours of a meal → <b>decrease</b> that meal's dose by <b>${inc} unit${inc===1?"":"s"}</b>.
+        <div style="border-top:1.5px solid #999;margin:7px 0"></div>`}
+        ${steroid ? `<b>While the steroid is being tapered:</b> as the steroid dose comes down, your doctor will lower these insulin doses — expect a decrease of about <b>${inc} unit${inc===1?"":"s"}</b> per step. Do not continue steroid-level doses after the steroid is stopped.<br>` : ""}
+        If adjustments are not working, call the clinic for a sooner appointment—bring your glucose log. If a sooner appointment is unavailable, call 911. <b>Severe lows or highs are emergencies—seek ED care immediately.</b>
+      </div>
+    </div>` : ""}
+    ${$("drPhone").value ? `<div class="phoneline"><b>Clinic phone:</b> ${esc($("drPhone").value)}</div>` : ""}`;
+}
+/* ---- copy settings as chart-note text ---- */
+function copySettings() {
+  const v = id => $(id).value;
+  const L = [];
+  if (v("basalName") && (num("basalAM") > 0 || num("basalPM") > 0)) {
+    L.push(`Basal Insulin: ${v("basalName")}`);
+    if (num("basalAM") > 0) L.push(`Morning: ${num("basalAM")} units`);
+    if (num("basalPM") > 0) L.push(`Bedtime: ${num("basalPM")} units`);
+    L.push("");
+  }
+  if (mode === "fixed") {
+    const meals = [["Breakfast","doseB"],["Lunch","doseL"],["Dinner","doseD"],["Snacks","doseS"]].filter(([l,id]) => v(id) !== "");
+    if (meals.length) {
+      L.push(`Mealtime/Fast-acting Insulin (${v("mealName")}): Before meals/snacks`);
+      if (meals.length === 1 && meals[0][0] !== "Snacks") L.push(`All meals: ${num(meals[0][1])} units`);
+      else meals.forEach(([l,id]) => L.push(`${l}: ${num(id)} units`));
+      L.push("");
+    }
+  } else {
+    const icrs = [["Breakfast","icrB"],["Lunch","icrL"],["Dinner","icrD"],["Snacks","icrS"]].filter(([l,id]) => v(id) !== "");
+    if (icrs.length) {
+      L.push(`Mealtime/Fast-acting Insulin (${v("mealName")}): carb counting`);
+      if (icrs.length === 1) L.push(`All meals: 1 unit per ${num(icrs[0][1])} g carbohydrate`);
+      else icrs.forEach(([l,id]) => L.push(`${l}: 1 unit per ${num(id)} g carbohydrate`));
+      const cf = v("icrCF") !== "" ? num("icrCF") : num(icrs[0][1]);
+      L.push(`Correction with meals: (glucose − ${num("band0hi",120)}) ÷ ${cf}`);
+      L.push("");
+    }
+  }
+  const inc2 = num("inc",2);
+  L.push(`Additional insulin: ${inc2} unit${inc2===1?"":"s"} for every ${num("bandW",30)} points above ${num("band0hi",120)}`);
+  if ($("steroid").checked) L.push(`Steroid regimen: meal doses increased ${num("pct",20)}%`);
+  const txt = L.join("\n");
+  const done = () => {
+    const b = $("copyBtn"), old = b.textContent;
+    b.textContent = "✓ Copied"; setTimeout(() => b.textContent = old, 1500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  } else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done) {
+  const ta = document.createElement("textarea");
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  document.execCommand("copy"); ta.remove(); done();
+}
+
+/* ---- save to disk / reload patient file ---- */
+const STATE = /*SAVED*/null/*END*/;
+function collectState() {
+  const s = { mode };
+  document.querySelectorAll(".form input, .form select, .form textarea").forEach(el => {
+    if (!el.id) return;
+    s[el.id] = el.type === "checkbox" ? el.checked : el.value;
+  });
+  return s;
+}
+function saveToDisk() {
+  const json = JSON.stringify(collectState()).replace(/\*\//g, "*\\/");
+  let html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  html = html.replace(/\/\*SAVED\*\/[\s\S]*?\/\*END\*\//, "/*SAVED*/" + json + "/*END*/");
+  const name = ($("ptName").value || "patient").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, "-");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  a.download = `dose-sheet-${name}-${new Date().toISOString().slice(0,10)}.html`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(a.href);
+}
+if (STATE) {
+  Object.entries(STATE).forEach(([k, v]) => {
+    if (k === "mode") return;
+    const el = document.getElementById(k);
+    if (!el) return;
+    if (el.type === "checkbox") el.checked = v; else el.value = v;
+  });
+  if (STATE.mode === "icr") $("modeICR").onclick();
+  $("steroidPct").style.display = $("steroid").checked ? "" : "none";
+  $("titrateFields").style.display = $("titrate").checked ? "" : "none";
+}
+render();
+</script>
+</body>
+</html>

@@ -6,56 +6,64 @@
 <title>Dose Scale Builder</title>
 <style>
   :root{
-    --ink:#1a1a1a; --muted:#5a5a5a; --line:#d7d7d7; --bg:#f6f7f9;
-    --accent:#0b57d0; --red:#b3261e; --amber:#8a5a00; --amber-bg:#fff3d6;
+    --ink:#111111; --muted:#5f5f5f; --line:#cfcfcf; --bg:#f2f2f1;
+    --band:#3c3c3c; --light:#efefef;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
   .layout{display:grid;grid-template-columns:400px 1fr;min-height:100vh}
   /* ---------- form ---------- */
   .form{background:#fff;border-right:1px solid var(--line);padding:20px;overflow-y:auto}
-  .form h1{font-size:18px;margin:0 0 4px}
+  .form h1{font-size:17px;margin:0 0 4px;letter-spacing:.01em}
   .form .sub{font-size:12px;color:var(--muted);margin:0 0 16px}
-  fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 14px;padding:10px 12px 12px}
-  legend{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:0 4px}
+  fieldset{border:1px solid var(--line);margin:0 0 14px;padding:10px 12px 12px}
+  legend{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ink);padding:0 6px}
   label{display:block;font-size:12.5px;font-weight:600;margin:8px 0 3px}
   input[type=text],input[type=number],input[type=date],select{
-    width:100%;padding:7px 8px;font-size:14px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
-  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+    width:100%;padding:7px 8px;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:0;border-color:var(--ink)}
   .row{display:flex;gap:8px}.row>div{flex:1}
   .check{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin-top:8px}
-  .check input{width:16px;height:16px}
+  .check input{width:16px;height:16px;accent-color:var(--ink)}
   .hint{font-size:11.5px;color:var(--muted);font-weight:400;margin-top:2px}
   .modes{display:flex;gap:6px;margin-top:6px}
-  .modes button{flex:1;padding:8px;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
-  .modes button.active{background:var(--accent);border-color:var(--accent);color:#fff}
-  .printbtn{width:100%;padding:12px;font-size:15px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:8px;cursor:pointer;margin-top:4px}
-  .printbtn:hover{filter:brightness(1.08)}
+  .modes button{flex:1;padding:8px;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  .modes button.active{background:var(--ink);border-color:var(--ink);color:#fff}
+  .printbtn{width:100%;padding:12px;font-size:15px;font-weight:700;color:#fff;background:var(--ink);border:1.5px solid var(--ink);cursor:pointer;margin-top:4px}
+  .printbtn:hover{background:#000}
+  .printbtn.secondary{background:#fff;color:var(--ink)}
+  .printbtn.secondary:hover{background:var(--light)}
   /* ---------- sheet preview ---------- */
-  .previewwrap{padding:20px;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto}
-  .sheet{background:#fff;width:8.5in;min-height:11in;padding:.3in .35in;box-shadow:0 2px 14px rgba(0,0,0,.12)}
-  .topline{display:block;border-bottom:1px solid var(--ink);padding-bottom:3px;margin-bottom:5px}
-  .sheet .meta{font-size:11px;line-height:1.2;color:var(--ink);margin:0;font-weight:500}
-  .mealline{font-size:14px;font-weight:700;margin:5px 0 3px}
-  .banner{background:var(--amber-bg);color:var(--amber);font-weight:700;font-size:13px;padding:7px 9px;border-radius:6px;margin:6px 0}
-  .orders{font-size:16px;font-weight:600;line-height:1.5;margin:6px 0}
-  .lowrule{color:var(--red);font-weight:700;font-size:13px;margin:8px 0;line-height:1.4}
-  table.dose{width:100%;border-collapse:collapse;font-size:15px;margin:4px 0}
-  table.dose th,table.dose td{border:1.2px solid #7a7a7a;padding:4px 4px;text-align:center}
-  table.dose th{background:#ececec;font-size:12px;font-weight:600}
+  .previewwrap{padding:24px;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto}
+  .sheet{background:#fff;width:8.5in;min-height:11in;padding:.35in .4in;box-shadow:0 2px 16px rgba(0,0,0,.16)}
+  .topline{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2.5px solid var(--ink);padding-bottom:4px;margin-bottom:8px}
+  .sheet .meta{font-size:10.5px;line-height:1.25;margin:0;font-weight:500}
+  .banner{background:var(--ink);color:#fff;font-weight:700;font-size:12px;letter-spacing:.03em;padding:7px 10px;margin:7px 0}
+  .orders{font-size:13px;font-weight:500;line-height:1.45;margin:6px 0}
+  .mealline{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:12px 0 4px}
+  /* ---------- the table (the hero) ---------- */
+  table.dose{width:100%;border-collapse:collapse;font-size:16px;margin:4px 0 10px;font-variant-numeric:tabular-nums}
+  table.dose th,table.dose td{border:1px solid var(--ink);padding:6px 5px;text-align:center}
+  table.dose th{background:var(--ink);color:#fff;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:8px 4px}
+  table.dose th.cGrey,table.dose th.cWhite{background:var(--ink);color:#fff}
   table.dose td{font-weight:650}
-  table.dose td:first-child{white-space:nowrap}
-  table.dose th.scalecol{width:14%;font-size:11px}
-  table.dose td.scalecol{font-size:13px}
-  table.dose .cGrey{background:#58595b;color:#fff}
+  table.dose td:first-child{white-space:nowrap;font-weight:700}
+  table.dose th.scalecol{width:15%}
+  table.dose td.scalecol{font-size:13.5px}
+  table.dose .cGrey{background:var(--band);color:#fff}
   table.dose .cWhite{background:#fff;color:var(--ink)}
-  table.dose th.cGrey{background:#3f4041;color:#fff}
-  table.dose tr.highrow td{color:var(--red);background:#fff;font-size:13px}
+  table.dose tr.highrow td{background:#fff;color:var(--ink);font-size:11px;font-weight:600;text-align:left;padding:6px 8px;line-height:1.35}
+  table.dose tr.highrow td:first-child{text-align:center;font-size:11.5px}
   .sheet,.sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .icrline{font-size:15px;font-weight:700;margin:8px 0;padding:7px 9px;border:2px solid var(--ink);border-radius:6px;display:inline-block}
-  .footrules{font-size:12px;line-height:1.5;margin-top:8px}
-  .phoneline{font-size:13px;margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
-  .u500{color:var(--red);font-weight:700}
+  /* ---------- compact notes ---------- */
+  .note{border-left:4px solid var(--ink);padding:4px 10px;margin:7px 0;font-size:11px;line-height:1.45}
+  .note .tag{display:inline-block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;margin-right:6px}
+  .icrline{font-size:12.5px;font-weight:600;line-height:1.55;margin:8px 0;padding:8px 11px;border:2px solid var(--ink);display:block}
+  .proto{border-top:2.5px solid var(--ink);padding:8px 0 0;margin-top:12px}
+  .proto .ptitle{font-weight:800;font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;margin-bottom:4px}
+  .proto .pbody{font-size:11.5px;line-height:1.6}
+  .proto .psep{border-top:1px solid var(--line);margin:7px 0}
+  .phoneline{font-size:12px;margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
   @media print{
     body{background:#fff;font-size:14px;margin:0}
     .form{display:none}
@@ -63,22 +71,21 @@
     .previewwrap{padding:0;margin:0}
     .sheet{box-shadow:none;width:auto;min-height:0;padding:.2in .3in;margin:0}
     @page{margin:.2in}
-    .topline{margin-bottom:3px;padding-bottom:2px}
-    .sheet .meta{font-size:10px;line-height:1.1;margin:0}
-    .mealline{font-size:12.5px;margin:3px 0 1px}
-    .banner{font-size:11px;padding:5px 7px;margin:5px 0}
-    .orders{font-size:14.5px;line-height:1.35;margin:5px 0}
-    .lowrule{font-size:11px;margin:6px 0;line-height:1.4}
-    table.dose{font-size:14px;margin:4px 0}
-    table.dose th,table.dose td{padding:3px 3px;border-width:1px}
-    table.dose th{font-size:11px}
-    table.dose td.scalecol{font-size:12px}
-    .icrline{font-size:13px;margin:6px 0;padding:5px 7px}
-    .footrules{font-size:11px;line-height:1.4;margin-top:6px}
-    .phoneline{font-size:12px;margin-top:8px;padding-top:4px}
-    div[style*="border:2px solid"]{font-size:11px !important;margin:8px 0 !important;padding:6px 8px !important}
-    div[style*="border:2px solid"] > div:first-child{font-size:11.5px;margin-bottom:2px}
-    div[style*="border:2px solid"] > div:last-child{font-size:10.5px;line-height:1.45}
+    .topline{margin-bottom:5px;padding-bottom:3px}
+    .sheet .meta{font-size:10px;line-height:1.15;margin:0}
+    .banner{font-size:11px;padding:5px 8px;margin:5px 0}
+    .orders{font-size:12.5px;line-height:1.35;margin:5px 0}
+    .mealline{font-size:10px;margin:8px 0 3px}
+    table.dose{font-size:15px;margin:3px 0 8px}
+    table.dose th,table.dose td{padding:4px 4px}
+    table.dose th{font-size:10px;padding:6px 3px}
+    table.dose td.scalecol{font-size:12.5px}
+    table.dose tr.highrow td{font-size:10.5px;padding:5px 7px}
+    .note{font-size:10.5px;margin:6px 0;padding:3px 9px}
+    .icrline{font-size:12px;margin:6px 0;padding:6px 9px}
+    .proto{margin-top:10px;padding-top:6px}
+    .proto .pbody{font-size:11px;line-height:1.5}
+    .phoneline{font-size:11.5px;margin-top:8px;padding-top:5px}
   }
 </style>
 </head>
@@ -152,7 +159,7 @@
         <div><label>Evening</label><input type="number" id="u500E" value="" min="0"></div>
         <div><label>Bedtime</label><input type="number" id="u500B" value="" min="0"></div>
       </div>
-      <p class="hint">Fill these and leave meal doses empty — the sheet will use Morning / Afternoon / Evening / Bedtime columns. Remember to raise the Maximum single dose below for U-500 patients.</p>
+      <p class="hint">Fill these and leave meal doses empty — the sheet will use Morning / Afternoon / Evening / Bedtime columns.</p>
     </div>
   </fieldset>
 
@@ -192,9 +199,9 @@
   </fieldset>
 
 
-  <button class="printbtn" style="background:#555" id="copyBtn" onclick="copySettings()">📋 Copy settings (for chart note)</button>
-  <button class="printbtn" style="margin-top:8px" onclick="window.print()">🖨 Print / Save PDF</button>
-  <button class="printbtn" style="background:#0a7d33;margin-top:8px" onclick="saveToDisk()">💾 Save patient file (.html)</button>
+  <button class="printbtn" onclick="window.print()">🖨 Print / Save PDF</button>
+  <button class="printbtn secondary" style="margin-top:8px" id="copyBtn" onclick="copySettings()">📋 Copy settings (for chart note)</button>
+  <button class="printbtn secondary" style="margin-top:8px" onclick="saveToDisk()">💾 Save patient file (.html)</button>
   <p class="hint">Saves this form with everything filled in. When the patient returns, open that file — it's this same app with their doses loaded.</p>
 
   <fieldset>
@@ -267,15 +274,14 @@ function bands() {
   return out;
 }
 
-function fmtDose(u, max, withLabel) {
-  if (u > max) return "<span style='color:var(--red);font-size:11px'>call clinic</span>";
+function fmtDose(u, withLabel) {
   if (!withLabel) return String(u);
   return u === 1 ? "1 unit" : u + " units";
 }
 
 function render() {
   const steroid = $("steroid").checked, pct = steroid ? num("pct",20)/100 : 0;
-  const inc = num("inc",2), max = 50;
+  const inc = num("inc",2);
   const bl = bands();
   const filled = ids => ids.filter(([label, id]) => $(id).value !== "");
   const cols = [];   // {label, base}
@@ -319,9 +325,9 @@ function render() {
   let rows = "";
   bl.forEach((b,i) => {
     rows += `<tr><td class="cWhite">${b[0]} – ${b[1]}</td>` +
-      cols.map((c,j) => `<td class="${j%2===0?"cGrey":"cWhite"}${c.scale?" scalecol":""}">${fmtDose(adj(c.base,i,c.noSteroid), max, i===0)}</td>`).join("") + "</tr>";
+      cols.map((c,j) => `<td class="${j%2===0?"cGrey":"cWhite"}${c.scale?" scalecol":""}">${fmtDose(adj(c.base,i,c.noSteroid), i===0)}</td>`).join("") + "</tr>";
   });
-  rows += `<tr class="highrow"><td>Over 500 / HIGH</td><td colspan="${cols.length}">Recheck with a fresh strip. If still over 500, take the insulin per the chart above for 500 mg/dL — if not coming down with insulin, or you have symptoms (vomiting, confusion, trouble breathing) → Call 911.</td></tr>`;
+  rows += `<tr class="highrow"><td>Over 500<br>/ HIGH</td><td colspan="${cols.length}">Recheck with a fresh strip. If still over 500, take the insulin per the chart above for 500 mg/dL — if not coming down with insulin, or you have symptoms (vomiting, confusion, trouble breathing) → Call 911.</td></tr>`;
 
   const today = new Date().toLocaleDateString();
   const basalAM = num("basalAM"), basalPM = num("basalPM");
@@ -339,28 +345,26 @@ function render() {
 
   document.title = $("ptName").value ? `Dose Scale — ${$("ptName").value}` : "Dose Scale Builder";
   $("sheet").innerHTML = `
-    ${metaHtml ? `<div class="topline"><div class="meta">${metaHtml}</div></div>` : ""}
+    ${metaHtml ? `<div class="topline"><div class="meta">${metaHtml}</div><div class="meta">${today}</div></div>` : ""}
     ${steroid ? `<div class="banner">⚠ STEROID REGIMEN — doses are ${Math.round(pct*100)}% higher than usual. Your doctor will lower them as the steroid is reduced.</div>` : ""}
     ${hasBasal ? `<div class="orders">Long-acting insulin: <b>${esc($("basalName").value)}</b> — ${basalTxt}${steroid ? "<br><i>Long-acting dose may also be adjusted while on steroids — follow the numbers on this sheet only.</i>" : ""}</div>` : ""}
     ${icrHtml}
-    <div class="lowrule">If your glucose is 70 or below: DO NOT take insulin. Eat 15 grams of fast-acting sugar (juice, glucose tablets). Recheck in 15 minutes.
-    If it stays low, is below 55, or you feel confused, cannot swallow, or pass out — this is severe: seek emergency care / call 911.</div>
-    ${$("mealName").value ? `<div class="mealline">Mealtime insulin: ${esc($("mealName").value)}</div>` : ""}
+    ${$("mealName").value ? `<div class="mealline">Mealtime insulin — ${esc($("mealName").value)}</div>` : ""}
     <table class="dose">
       <tr><th class="cWhite">Glucose (mg/dL)</th>${cols.map((c,j)=>`<th class="${j%2===0?"cGrey":"cWhite"}${c.scale?" scalecol":""}">${c.label}</th>`).join("")}</tr>
       ${rows}
     </table>
-    <div class="footrules">
-      • Skipping a meal or fasting with high sugar? Use only the <b>Bedtime / Skipping / Fasting</b> column.
-    </div>
+    <div class="note"><span class="tag">Low — 70 or below</span> DO NOT take insulin. Eat 15 grams of fast-acting sugar (juice, glucose tablets) and recheck in 15 minutes.
+    If it stays low, is below 55, or you feel confused, cannot swallow, or pass out — this is severe: seek emergency care / call 911.</div>
+    <div class="note"><span class="tag">Skipping a meal / fasting</span> Use only the <b>Bedtime / Skipping / Fasting</b> column.</div>
     ${$("titrate").checked ? `
-    <div style="border:2px solid var(--ink);border-radius:6px;padding:8px 12px;margin-top:12px">
-      <div style="font-weight:700;font-size:13.5px;margin-bottom:4px">Dose Adjustment (Titration) Protocol</div>
-      <div style="font-size:12.5px;line-height:1.65">
+    <div class="proto">
+      <div class="ptitle">Dose Adjustment (Titration) Protocol</div>
+      <div class="pbody">
         ${hasBasal ? `<b>Long-acting (${esc($("basalName").value)}):</b> check your <u>fasting</u> (morning, before breakfast) glucose.
         Above ${num("fastGoal",120)} for 3 days in a row → <b>increase</b> the bedtime long-acting dose by <b>${inc} unit${inc===1?"":"s"}</b>.
         Below 70, or any overnight low → <b>decrease</b> it by <b>${inc} unit${inc===1?"":"s"}</b>.
-        <div style="border-top:1.5px solid #999;margin:7px 0"></div>` : ""}
+        <div class="psep"></div>` : ""}
         ${mode==="icr" ? (() => {
           const step = num("icrStep",1);
           const r = icrs.length ? num(icrs[0][1]) : 10;
@@ -369,11 +373,11 @@ function render() {
           Above ${num("postGoal",160)} after the same meal for 3 days in a row → make that meal's ratio <b>stronger by ${step} gram${step===1?"":"s"}</b>:
           1 unit per ${r} g becomes 1 unit per ${stronger} g — instead of dividing your carbs${$("icrCF").value===""?" (and correction)":""} by ${r}, divide by ${stronger}.
           Below 70 within 2 hours of a meal → make it <b>weaker by ${step} gram${step===1?"":"s"}</b>: 1 unit per ${r} g becomes 1 unit per ${weaker} g.
-          <div style="border-top:1.5px solid #999;margin:7px 0"></div>`;
+          <div class="psep"></div>`;
         })() : `<b>Mealtime (${esc($("mealName").value)}):</b> check glucose <u>2 hours after eating</u>.
         Above ${num("postGoal",160)} after the same meal for 3 days in a row → <b>increase</b> that meal's dose by <b>${inc} unit${inc===1?"":"s"}</b>.
         Below 70 within 2 hours of a meal → <b>decrease</b> that meal's dose by <b>${inc} unit${inc===1?"":"s"}</b>.
-        <div style="border-top:1.5px solid #999;margin:7px 0"></div>`}
+        <div class="psep"></div>`}
         ${steroid ? `<b>While the steroid is being tapered:</b> as the steroid dose comes down, your doctor will lower these insulin doses — expect a decrease of about <b>${inc} unit${inc===1?"":"s"}</b> per step. Do not continue steroid-level doses after the steroid is stopped.<br>` : ""}
         If adjustments are not working, call the clinic for a sooner appointment—bring your glucose log. If a sooner appointment is unavailable, call 911. <b>Severe lows or highs are emergencies—seek ED care immediately.</b>
       </div>
@@ -424,7 +428,8 @@ function copySettings() {
 function fallbackCopy(txt, done) {
   const ta = document.createElement("textarea");
   ta.value = txt; document.body.appendChild(ta); ta.select();
-  document.execCommand("copy"); ta.remove(); done();
+  try { document.execCommand("copy"); } catch (e) {}
+  ta.remove(); done();
 }
 
 /* ---- save to disk / reload patient file ---- */
